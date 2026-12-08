@@ -50,3 +50,40 @@ jobs:
       - name: Stop services and remove volumes
         if: always()
         run: docker compose --env-file .env -f infra/compose/docker-compose.yml down -v
+
+  core-api:
+    name: core-api tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: paylab
+          POSTGRES_USER: paylab
+          POSTGRES_PASSWORD: ci-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U paylab -d paylab"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+  env:
+    POSTGRES_DB: paylab
+    POSTGRES_USER: paylab
+    POSTGRES_PASSWORD: ci-password
+    POSTGRES_HOST: localhost
+  defaults:
+    run:
+      working-directory: apps/core-api
+  steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: pip
+        cache-dependency-path: apps/core-api/requirements/dev.txt
+    - name: Install dependencies
+      run: pip install -r requirements/dev.txt
+    - name: Run tests
+      run: pytest --cov --cov-report=term-missing
