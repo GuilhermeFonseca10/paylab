@@ -53,3 +53,34 @@ tasks:
     desc: Run all pre-commit checks on every file
     cmds:
       - pre-commit run --all-files
+
+  api:run:
+    desc: Run the core-api development server
+    dir: apps/core-api
+    cmds:
+      - python manage.py runserver
+
+  api:test:
+    desc: Run the core-api tests (pass pytest arguments after --)
+    dir: apps/core-api
+    cmds:
+      - "pytest {{.CLI_ARGS}}"
+
+  api:migrate:
+    desc: Apply database migrations
+    dir: apps/core-api
+    cmds:
+      - python manage.py migrate
+
+  api:makemigrations:
+    desc: Create new database migrations
+    dir: apps/core-api
+    cmds:
+      - python manage.py makemigrations
+
+  api:shell:
+    desc: Open the Django shell
+    dir: apps/core-api
+    interactive: true
+    cmds:
+      - python manage.py shell
